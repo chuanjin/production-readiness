@@ -198,7 +198,7 @@ Example output:
 ```markdown
 # Production Readiness Report
 
-**Overall Score: 5 / 100**
+**Overall Score: 58 / 100**
 
 - ✅ Passed: 9 rules
 - ❌ Triggered: 8 rules

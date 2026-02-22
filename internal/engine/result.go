@@ -22,11 +22,23 @@ type Summary struct {
 // Summarize calculates counts and a simple readiness score
 func Summarize(findings []Finding) Summary {
 	var s Summary
-
 	s.Total = len(findings)
+	var totalWeight, triggeredWeight int
 
 	for i := range findings {
 		f := &findings[i]
+
+		weight := 1
+		switch f.Rule.Severity {
+		case rules.High:
+			weight = 10
+		case rules.Medium:
+			weight = 3
+		case rules.Low:
+			weight = 1
+		}
+
+		totalWeight += weight
 
 		if !f.Triggered {
 			s.Passed++
@@ -34,6 +46,7 @@ func Summarize(findings []Finding) Summary {
 		}
 
 		s.Triggered++
+		triggeredWeight += weight
 
 		switch f.Rule.Severity {
 		case rules.High:
@@ -45,15 +58,12 @@ func Summarize(findings []Finding) Summary {
 		}
 	}
 
-	// Simple scoring formula: 100 - (high*20 + medium*10 + low*5)
-	// clamp to 0-100
-	score := 100 - (s.High*20 + s.Medium*10 + s.Low*5)
-	if score < 0 {
-		score = 0
-	} else if score > 100 {
-		score = 100
+	// Calculate score based on weighted percentage of passed rules
+	if totalWeight == 0 {
+		s.Score = 100
+	} else {
+		s.Score = ((totalWeight - triggeredWeight) * 100) / totalWeight
 	}
-	s.Score = score
 
 	return s
 }

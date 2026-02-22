@@ -43,7 +43,7 @@ func TestSummarize(t *testing.T) {
 				High:      1,
 				Medium:    1,
 				Low:       0,
-				Score:     70, // Score reduced by high (20) and medium (10) findings
+				Score:     7, // based on weighted formula result
 			},
 		},
 		{

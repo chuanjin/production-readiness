@@ -8,19 +8,20 @@ import (
 )
 
 func TestSummarize_ScoreCalculation(t *testing.T) {
-	// 1 high, 2 medium, 3 low triggered
 	findings := []Finding{
 		{Rule: rules.Rule{Severity: rules.High}, Triggered: true},
+		{Rule: rules.Rule{Severity: rules.High}, Triggered: false},
 		{Rule: rules.Rule{Severity: rules.Medium}, Triggered: true},
-		{Rule: rules.Rule{Severity: rules.Medium}, Triggered: true},
+		{Rule: rules.Rule{Severity: rules.Medium}, Triggered: false},
 		{Rule: rules.Rule{Severity: rules.Low}, Triggered: true},
-		{Rule: rules.Rule{Severity: rules.Low}, Triggered: true},
-		{Rule: rules.Rule{Severity: rules.Low}, Triggered: true},
+		{Rule: rules.Rule{Severity: rules.Low}, Triggered: false},
 	}
 
 	s := Summarize(findings)
-	// formula: 100 - (high*20 + medium*10 + low*5)
-	exp := 100 - (1*20 + 2*10 + 3*5)
+	// Total weight: 2 * (10 + 3 + 1) = 28
+	// Triggered weight: 1 * (10 + 3 + 1) = 14
+	// formula: ((28 - 14) * 100) / 28 = 50
+	exp := 50
 	if s.Score != exp {
 		t.Fatalf("expected score %d, got %d", exp, s.Score)
 	}
