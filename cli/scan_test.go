@@ -64,7 +64,7 @@ detect:
 	}{
 		{
 			name: "Scan markdown output",
-			args: []string{"root"},
+			args: []string{"root", "--format", "markdown"},
 			// We check for "Total: 1 rules" to confirm rule was loaded and processed.
 			// whether it triggers or passes depends on scanner exact logic, but "Total: 1" confirms integration.
 			expectedContains: []string{
