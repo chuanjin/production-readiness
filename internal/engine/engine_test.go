@@ -164,6 +164,42 @@ func TestEvaluateCondition(t *testing.T) {
 			},
 			expected: true,
 		},
+		{
+			name: "unknown condition function",
+			condition: map[string]interface{}{
+				"unknown_function": "some_value",
+			},
+			signals:  &scanner.RepoSignals{},
+			expected: false,
+		},
+		{
+			name:      "invalid condition type (not a map)",
+			condition: "just a string",
+			signals:   &scanner.RepoSignals{},
+			expected:  false,
+		},
+		{
+			name: "file_exists - bad pattern", // tests doublestar error
+			condition: map[string]interface{}{
+				"file_exists": "[bad-pattern",
+			},
+			signals: &scanner.RepoSignals{
+				Files: map[string]bool{
+					"main.go": true,
+				},
+			},
+			expected: false,
+		},
+		{
+			name: "signal_equals - unsupported type", // hits the return false at end of loop
+			condition: map[string]interface{}{
+				"signal_equals": map[string]interface{}{
+					"unsupported": []string{"wrong"},
+				},
+			},
+			signals:  &scanner.RepoSignals{},
+			expected: false,
+		},
 	}
 
 	for _, tt := range tests {
@@ -470,4 +506,24 @@ func TestEvaluate(t *testing.T) {
 	if findings[1].Rule.ID != "health-check" {
 		t.Errorf("Expected rule ID 'health-check', got %q", findings[1].Rule.ID)
 	}
+}
+
+func TestRegisterCondition(t *testing.T) {
+	// Register a new mock condition
+	RegisterCondition("test_custom_cond", func(value interface{}, signals *scanner.RepoSignals) bool {
+		return value.(string) == "custom"
+	})
+
+	cond := map[string]interface{}{
+		"test_custom_cond": "custom",
+	}
+
+	signals := &scanner.RepoSignals{}
+
+	if !evaluateCondition(cond, signals) {
+		t.Error("expected custom condition to evaluate to true")
+	}
+
+	// Clean up to prevent affecting other tests if they run in same process
+	delete(ConditionRegistry, "test_custom_cond")
 }

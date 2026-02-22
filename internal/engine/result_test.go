@@ -14,6 +14,19 @@ func TestSummarize(t *testing.T) {
 		expected Summary
 	}{
 		{
+			name:     "No findings (100% score)",
+			findings: []Finding{},
+			expected: Summary{
+				Total:     0,
+				Passed:    0,
+				Triggered: 0,
+				High:      0,
+				Medium:    0,
+				Low:       0,
+				Score:     100,
+			},
+		},
+		{
 			name: "All passed",
 			findings: []Finding{
 				{Triggered: false, Rule: rules.Rule{Severity: rules.High}},
