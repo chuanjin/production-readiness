@@ -149,6 +149,9 @@ func ScanRepoWithOptions(root string, opts ScanOptions) (*RepoSignals, error) {
 		logger.Printf("Files with content: %d", len(signals.GetFileContentMap()))
 	}
 
+	// Finalize signals that require an aggregate
+	signals.SetInt("region_count", signals.GetRegionCount())
+
 	return signals, err
 }
 

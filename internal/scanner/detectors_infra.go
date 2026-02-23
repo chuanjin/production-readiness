@@ -61,9 +61,6 @@ func detectRegions(content, relPath string, signals *RepoSignals) {
 			signals.SetRegion(region)
 		}
 	}
-
-	// Update the global count based on the accumulated unique regions
-	signals.SetInt("region_count", signals.GetRegionCount())
 }
 
 // detectNonRootUser checks for non-root user configuration in Dockerfiles

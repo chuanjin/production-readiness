@@ -98,18 +98,21 @@ func TestDetectRegions(t *testing.T) {
 
 		// First file: us-east-1
 		detectRegions(`region = "us-east-1"`, "file1.tf", signals)
+		signals.SetInt("region_count", signals.GetRegionCount())
 		if signals.GetInt("region_count") != 1 {
 			t.Errorf("expected 1 region, got %d", signals.GetInt("region_count"))
 		}
 
 		// Second file: eu-west-1 (should increment count)
 		detectRegions(`backup_region = "eu-west-1"`, "file2.tf", signals)
+		signals.SetInt("region_count", signals.GetRegionCount())
 		if signals.GetInt("region_count") != 2 {
 			t.Errorf("expected 2 regions, got %d", signals.GetInt("region_count"))
 		}
 
 		// Third file: us-east-1 again (duplicate, should NOT increment)
 		detectRegions(`another_ref = "us-east-1"`, "file3.tf", signals)
+		signals.SetInt("region_count", signals.GetRegionCount())
 		if signals.GetInt("region_count") != 2 {
 			t.Errorf("expected 2 regions, got %d", signals.GetInt("region_count"))
 		}
@@ -150,6 +153,7 @@ func TestDetectRegions(t *testing.T) {
 				DetectedRegions: make(map[string]bool),
 			}
 			detectRegions(tt.content, "test.tf", signals)
+			signals.SetInt("region_count", signals.GetRegionCount())
 
 			if signals.GetInt("region_count") != tt.expectedCount {
 				t.Errorf("expected %d regions, got %d", tt.expectedCount, signals.GetInt("region_count"))
